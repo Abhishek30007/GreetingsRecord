@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #faf8f5;
+    color: #171614;
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  }
+
+  ::selection {
+    background-color: #e7dfd3;
+    color: #171614;
+  }
+}
+
+.font-serif-card {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.bg-stationery-desk {
+  background-color: #f2efe9;
+  background-image: radial-gradient(#d8d2c7 0.85px, transparent 0.85px);
+  background-size: 18px 18px;
+}

@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model GreetingCard {
+  id               String          @id @default(cuid())
+  title            String
+  eventType        String
+  tone             String
+  headline         String
+  salutation       String
+  bodyMessage      String
+  signOff          String
+  suggestedSubject String
+  themePreset      String          @default("sunset-gold")
+  accentColor      String          @default("#D97706")
+  recipientHint    String          @default("")
+  senderHint       String          @default("")
+  promptInput      String          @default("")
+  deliveries       EmailDelivery[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model EmailDelivery {
+  id                   String        @id @default(cuid())
+  greetingCardId       String?
+  greetingCard         GreetingCard? @relation(fields: [greetingCardId], references: [id], onDelete: SetNull)
+  cardTitleSnapshot    String
+  idempotencyKey       String        @unique
+  recipientEmail       String
+  recipientName        String        @default("")
+  senderName           String        @default("")
+  subject              String
+  personalNote         String        @default("")
+  renderedHtmlSnapshot String
+  status               String
+  provider             String
+  providerMessageId    String?
+  errorMessage         String?
+  sentAt               DateTime?
+  createdAt            DateTime      @default(now())
+}
