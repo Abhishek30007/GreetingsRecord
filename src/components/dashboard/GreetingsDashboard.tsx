@@ -14,12 +14,14 @@ interface GreetingsDashboardProps {
   initialCards: GreetingCardRecord[];
   initialDeliveries: EmailDeliveryRecord[];
   initialStatus: SystemStatus;
+  dbError?: string | null;
 }
 
 export function GreetingsDashboard({
   initialCards,
   initialDeliveries,
   initialStatus,
+  dbError,
 }: GreetingsDashboardProps) {
   const [activeSection, setActiveSection] = useState<"studio" | "email">("studio");
   const [cards, setCards] = useState<GreetingCardRecord[]>(initialCards);
@@ -143,6 +145,14 @@ export function GreetingsDashboard({
 
       {/* Active Workspace */}
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {dbError ? (
+          <div className="mb-6 rounded-xl border border-[#E8C5C9] bg-[#FDF2F3] px-4 py-3 text-xs text-[#881D2B]">
+            <strong>Database notice:</strong> Could not load saved records yet.
+            Ensure <code className="font-mono-meta">DATABASE_URL</code> is set
+            to a PostgreSQL connection string and run{" "}
+            <code className="font-mono-meta">npx prisma db push</code>.
+          </div>
+        ) : null}
         {activeSection === "studio" ? (
           <GreetingStudioSection
             cards={cards}
