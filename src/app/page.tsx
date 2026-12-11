@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveEmailProvider } from "@/services/mailer";
 import { GreetingsDashboard } from "@/components/dashboard/GreetingsDashboard";
 import type {
+  ContactRecord,
   EmailDeliveryRecord,
   GreetingCardRecord,
   SystemStatus,
@@ -12,15 +13,17 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   let initialCards: GreetingCardRecord[] = [];
+  let initialContacts: ContactRecord[] = [];
   let initialDeliveries: EmailDeliveryRecord[] = [];
   let dbError: string | null = null;
 
   try {
-    const [rawCards, rawDeliveries] = await Promise.all([
+    const [rawCards, rawContacts, rawDeliveries] = await Promise.all([
       prisma.greetingCard.findMany({ orderBy: { updatedAt: "desc" } }),
+      prisma.contact.findMany({ orderBy: { createdAt: "desc" } }),
       prisma.emailDelivery.findMany({
         orderBy: { createdAt: "desc" },
-        take: 50,
+        take: 100,
       }),
     ]);
 
@@ -31,8 +34,15 @@ export default async function HomePage() {
       updatedAt: card.updatedAt.toISOString(),
     }));
 
+    initialContacts = rawContacts.map((contact) => ({
+      ...contact,
+      createdAt: contact.createdAt.toISOString(),
+      updatedAt: contact.updatedAt.toISOString(),
+    }));
+
     initialDeliveries = rawDeliveries.map((d) => ({
       ...d,
+      scheduledFor: d.scheduledFor ? d.scheduledFor.toISOString() : null,
       sentAt: d.sentAt ? d.sentAt.toISOString() : null,
       createdAt: d.createdAt.toISOString(),
     }));
@@ -52,6 +62,7 @@ export default async function HomePage() {
   return (
     <GreetingsDashboard
       initialCards={initialCards}
+      initialContacts={initialContacts}
       initialDeliveries={initialDeliveries}
       initialStatus={initialStatus}
       dbError={dbError}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Feather, Mail } from "lucide-react";
 import type {
+  ContactRecord,
   EmailDeliveryRecord,
   GreetingCardRecord,
   SystemStatus,
@@ -12,6 +13,7 @@ import { GreetingStudioSection } from "./GreetingStudioSection";
 
 interface GreetingsDashboardProps {
   initialCards: GreetingCardRecord[];
+  initialContacts: ContactRecord[];
   initialDeliveries: EmailDeliveryRecord[];
   initialStatus: SystemStatus;
   dbError?: string | null;
@@ -19,12 +21,14 @@ interface GreetingsDashboardProps {
 
 export function GreetingsDashboard({
   initialCards,
+  initialContacts,
   initialDeliveries,
   initialStatus,
   dbError,
 }: GreetingsDashboardProps) {
   const [activeSection, setActiveSection] = useState<"studio" | "email">("studio");
   const [cards, setCards] = useState<GreetingCardRecord[]>(initialCards);
+  const [contacts, setContacts] = useState<ContactRecord[]>(initialContacts);
   const [deliveries, setDeliveries] =
     useState<EmailDeliveryRecord[]>(initialDeliveries);
   const [importedCard, setImportedCard] = useState<GreetingCardRecord | null>(
@@ -57,12 +61,16 @@ export function GreetingsDashboard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handleDeliveryRecorded(delivery: EmailDeliveryRecord) {
+  const handleDeliveryRecorded = useCallback((delivery: EmailDeliveryRecord) => {
     setDeliveries((prev) => {
       const filtered = prev.filter((d) => d.id !== delivery.id);
       return [delivery, ...filtered];
     });
-  }
+  }, []);
+
+  const handleDeliveriesReplaced = useCallback((next: EmailDeliveryRecord[]) => {
+    setDeliveries(next);
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#171614]">
@@ -164,12 +172,15 @@ export function GreetingsDashboard({
         ) : (
           <EmailDispatchSection
             cards={cards}
+            contacts={contacts}
             importedCard={importedCard}
             deliveries={deliveries}
             emailProvider={initialStatus.emailProvider}
             onSelectCard={setImportedCard}
+            onContactsUpdated={setContacts}
             onGoToStudio={() => setActiveSection("studio")}
             onDeliveryRecorded={handleDeliveryRecorded}
+            onDeliveriesReplaced={handleDeliveriesReplaced}
           />
         )}
       </main>

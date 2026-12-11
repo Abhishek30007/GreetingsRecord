@@ -27,10 +27,25 @@ model GreetingCard {
   updatedAt        DateTime        @updatedAt
 }
 
+model Contact {
+  id          String          @id @default(cuid())
+  email       String          @unique
+  name        String          @default("")
+  company     String          @default("")
+  eventType   String          @default("")
+  notes       String          @default("")
+  importBatch String          @default("")
+  deliveries  EmailDelivery[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
 model EmailDelivery {
   id                   String        @id @default(cuid())
   greetingCardId       String?
   greetingCard         GreetingCard? @relation(fields: [greetingCardId], references: [id], onDelete: SetNull)
+  contactId            String?
+  contact              Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
   cardTitleSnapshot    String
   idempotencyKey       String        @unique
   recipientEmail       String
@@ -39,10 +54,15 @@ model EmailDelivery {
   subject              String
   personalNote         String        @default("")
   renderedHtmlSnapshot String
+  renderedTextSnapshot String        @default("")
   status               String
   provider             String
   providerMessageId    String?
   errorMessage         String?
+  scheduledFor         DateTime?
+  batchId              String?
   sentAt               DateTime?
   createdAt            DateTime      @default(now())
+
+  @@index([status, scheduledFor])
 }

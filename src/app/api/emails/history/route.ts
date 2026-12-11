@@ -5,7 +5,7 @@ export async function GET() {
   try {
     const deliveries = await prisma.emailDelivery.findMany({
       orderBy: { createdAt: "desc" },
-      take: 50,
+      take: 100,
     });
 
     return NextResponse.json({ deliveries });

@@ -23,9 +23,22 @@ export interface GreetingCardRecord extends CardDraft {
   updatedAt: string;
 }
 
+export interface ContactRecord {
+  id: string;
+  email: string;
+  name: string;
+  company: string;
+  eventType: string;
+  notes: string;
+  importBatch: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface EmailDeliveryRecord {
   id: string;
   greetingCardId: string | null;
+  contactId: string | null;
   cardTitleSnapshot: string;
   idempotencyKey: string;
   recipientEmail: string;
@@ -34,10 +47,20 @@ export interface EmailDeliveryRecord {
   subject: string;
   personalNote: string;
   renderedHtmlSnapshot: string;
-  status: "sent" | "preview_sent" | "failed" | string;
+  renderedTextSnapshot: string;
+  status:
+    | "scheduled"
+    | "processing"
+    | "sent"
+    | "preview_sent"
+    | "failed"
+    | "cancelled"
+    | string;
   provider: string;
   providerMessageId: string | null;
   errorMessage: string | null;
+  scheduledFor: string | null;
+  batchId: string | null;
   sentAt: string | null;
   createdAt: string;
 }
